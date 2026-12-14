@@ -1,0 +1,80 @@
+/* css/ui.css: Compositor-friendly animations (reduced motion respected) + mobile layout (<= 820px).
+   Linked from index.html in cascade order (base → story → planner → diary → moments → explain → ui). */
+/* === COMPOSITOR-FRIENDLY ANIMATIONS (RESPECTING REDUCED MOTION) === */
+@keyframes pinDrop{0%{opacity:0;transform:translate(-50%,-155%) scale(.7)}72%{opacity:1;transform:translate(-50%,-94%) scale(1.06)}100%{opacity:1;transform:translate(-50%,-100%) scale(1)}}
+@keyframes legRunL{0%,100%{transform:rotate(-24deg)}50%{transform:rotate(24deg)}}
+@keyframes legRunR{0%,100%{transform:rotate(24deg)}50%{transform:rotate(-24deg)}}
+@keyframes armSwingL{0%,100%{transform:rotate(22deg)}50%{transform:rotate(-22deg)}}
+@keyframes armSwingR{0%,100%{transform:rotate(-22deg)}50%{transform:rotate(22deg)}}
+@keyframes bagBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes kidJump{0%,100%{transform:translateY(0)}45%{transform:translateY(-22px)}}
+@keyframes waveArm{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-38deg)}}
+@keyframes floatZ{0%{opacity:0;transform:translate(0,0) scale(.7)}30%{opacity:1}100%{opacity:0;transform:translate(16px,-34px) scale(1.2)}}
+@keyframes twinkle{0%,100%{opacity:.35}50%{opacity:1}}
+@keyframes spinSlow{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes waveWater{0%,100%{transform:translateX(0)}50%{transform:translateX(12px)}}
+@keyframes confettiFall{0%{opacity:0;transform:translateY(-18px) rotate(0deg)}15%{opacity:1}100%{opacity:0;transform:translateY(140px) rotate(260deg)}}
+@keyframes ringPulse{0%{opacity:.9;transform:scale(.85)}100%{opacity:0;transform:scale(1.6)}}
+
+@media (prefers-reduced-motion: no-preference){
+  .pin-drop{animation:pinDrop .52s cubic-bezier(.22,1,.36,1) both}
+  .pose-run .ch-leg-l{animation:legRunL .28s ease-in-out infinite}
+  .pose-run .ch-leg-r{animation:legRunR .28s ease-in-out infinite}
+  .pose-run .ch-arm-l{animation:armSwingL .28s ease-in-out infinite}
+  .pose-run .ch-arm-r{animation:armSwingR .28s ease-in-out infinite}
+  .pose-run .ch-bag{animation:bagBounce .28s ease-in-out infinite}
+  .pose-jump{animation:kidJump .55s ease-in-out infinite}
+  .pose-wave .ch-arm-r{animation:waveArm .6s ease-in-out infinite}
+  .zzz{animation:floatZ 2.6s ease-out infinite}
+  .star-tw{animation:twinkle 2.4s ease-in-out infinite}
+  .spin-globe{animation:spinSlow 6s linear infinite;transform-origin:center}
+  .vig-wave{animation:waveWater 2.8s ease-in-out infinite}
+  .vig-conf{animation:confettiFall 2.4s ease-in infinite}
+}
+
+/* === MOBILE RESPONSIVE (<= 820px) === */
+@media (max-width:820px){
+  #hud{top:8px;right:8px;gap:5px}
+  body.in-planner #hud{right:8px;max-width:calc(100vw - 16px)}
+  body.in-planner #scene-badge{display:none}
+  #hud{max-width:calc(100vw - 16px)}
+  .aud-pill{padding:2px 7px;min-height:30px;font-size:10.5px;gap:4px}
+  .aud-pill input[type="range"]{width:38px}
+  #hud button{padding:4px 9px;font-size:11.5px;min-height:30px}
+  #scene-badge{top:8px;left:8px;font-size:11px;padding:5px 10px}
+  #map-pill{top:48px;font-size:12px;padding:5px 12px}
+  .leaflet-top.leaflet-left{top:8px}
+  #speech-wrap{bottom:10px}
+  .bubble{padding:9px 14px;font-size:14px}
+  #choice-overlay{bottom:8px;width:96%}
+  .ch-cards{grid-template-columns:1fr;gap:8px}
+  .ch-card{padding:8px 10px}
+  .ch-card svg{width:58px;height:48px}
+  #start-card{padding:16px}
+  #planner-view{flex-direction:column}
+  #map-wrap{flex:1;min-height:46dvh}
+  #map-leg{bottom:24px;left:8px;font-size:10.5px;padding:4px 8px;gap:7px}
+  #cmp-panel{left:6px;right:6px;bottom:6px;top:auto;max-height:calc(100% - 86px);padding:10px}
+  .cmp-cards{grid-template-columns:1fr}
+  #panel{width:100%;height:50dvh;max-height:76dvh;border-left:0;border-top:2px solid var(--line);border-radius:18px 18px 0 0;box-shadow:0 -8px 28px rgba(15,23,42,.18);transition:height .25s ease}
+  #panel.sheet-min{height:62px}
+  #panel.sheet-min #panel-body{display:none}
+  #sheet-toggle{display:inline-flex;align-items:center}
+  .diary-book{padding:18px 14px 20px 44px;transform:none}
+  .diary-book::before{left:34px}
+  .dline{font-size:15px}
+  #mem-overlay{padding:44px 10px 10px;overflow-y:auto}
+  .mem-board,.mem-diary{max-width:100%;width:100%}
+}
+
+/* Settings ⚙ → Voices (js/audio.js voiceSettingsRender) */
+.vc-list{display:flex;flex-direction:column;gap:6px}
+.vc-row{display:grid;grid-template-columns:56px minmax(0,1fr) minmax(0,1fr) auto;align-items:center;gap:4px 10px;padding:6px 8px;border:1px solid var(--line,#d6dee8);border-radius:8px;background:rgba(255,255,255,.55)}
+.vc-row .vc-name{font-size:14px;grid-column:1;grid-row:1}
+.vc-row select{grid-column:2/4;grid-row:1;min-width:0;max-width:100%;font-size:13px;padding:3px 4px;border-radius:6px}
+.vc-row .vc-test{grid-column:4;grid-row:1;min-width:34px;padding:3px 8px}
+.vc-row .vc-sl{grid-row:2;display:flex;align-items:center;gap:4px;font-size:12px;white-space:nowrap;min-width:0}
+.vc-row .vc-sl:first-of-type{grid-column:2}.vc-row .vc-sl:last-of-type{grid-column:3}
+.vc-row .vc-sl input{flex:1;min-width:0;width:auto}
+.vc-row .vc-sl output{font:12px/1 ui-monospace,Menlo,monospace;min-width:2.6em}
+@media (max-width:600px){.vc-row{grid-template-columns:1fr 1fr}.vc-row .vc-name{grid-column:1;grid-row:1}.vc-row .vc-test{grid-column:2;grid-row:1;justify-self:end}.vc-row select{grid-column:1/-1;grid-row:2}.vc-row .vc-sl{grid-row:3}.vc-row .vc-sl:first-of-type{grid-column:1}.vc-row .vc-sl:last-of-type{grid-column:2}}

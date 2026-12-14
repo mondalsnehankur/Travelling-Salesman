@@ -1,0 +1,229 @@
+/* ==========================================================================
+   MOVIE MODE: cinematic travel sequence (letterbox, grain, grade, camera)
+   Loaded by index.html; all motion is transform/opacity (compositor-friendly).
+   ========================================================================== */
+#movie{position:fixed;inset:0;z-index:400;background:#000;overflow:hidden;opacity:0;visibility:hidden;transition:opacity .6s ease,visibility 0s linear .6s;cursor:none;contain:strict}
+#movie.on{opacity:1;visibility:visible;transition:opacity .6s ease}
+#movie.show-ctrl{cursor:default}
+body.movie-on #hud,body.movie-on #scene-badge,body.movie-on #trip-bar,body.movie-on #map-pill{opacity:0!important;pointer-events:none!important;transition:opacity .6s ease}
+
+/* Frame = the visible 2.39:1 (landscape) or 16:9 (portrait) picture between the bars */
+#mv-frame{position:absolute;left:0;top:0;overflow:hidden;background:#000}
+#mv-grade{position:absolute;inset:0;transition:filter 2.4s ease}
+#mv-world{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0}
+#mv-cam{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;will-change:transform}
+.mv-shot{position:absolute;left:0;top:0;width:1280px;height:720px;overflow:hidden;background:#0b1020}
+.mv-shot.big{overflow:visible}
+.mv-shot svg{display:block}
+.mv-abs{position:absolute;left:0;top:0}
+.mv-full{position:absolute;left:0;top:0;width:1280px;height:720px}
+
+/* Colour grade by time of day (applied to the whole picture) */
+#mv-grade.tod-night0{filter:none}
+#mv-grade.tod-dawn{filter:sepia(.16) saturate(1.12) brightness(1.02) hue-rotate(-6deg)}
+#mv-grade.tod-day{filter:sepia(.1) saturate(1.14) contrast(1.04)}
+#mv-grade.tod-golden{filter:sepia(.3) saturate(1.28) brightness(1.03) contrast(1.03)}
+#mv-grade.tod-dusk{filter:sepia(.22) saturate(.96) brightness(.9) hue-rotate(-12deg)}
+#mv-grade.tod-night{filter:saturate(.82) brightness(.8) contrast(1.08) hue-rotate(6deg)}
+#mv-grade.tod-warm{filter:sepia(.24) saturate(1.18) contrast(1.05)}
+
+/* Letterbox bars (slide in), grain, vignette, flash, fade-to-black */
+.mv-bar{position:absolute;left:0;right:0;background:#000;z-index:30;transition:transform 1.1s cubic-bezier(.65,0,.35,1)}
+#mv-bar-t{top:0;transform:translateY(-100%)}
+#mv-bar-b{bottom:0;transform:translateY(100%)}
+#movie.bars #mv-bar-t,#movie.bars #mv-bar-b{transform:translateY(0)}
+#mv-vig{position:absolute;inset:0;z-index:12;pointer-events:none;background:radial-gradient(ellipse 75% 70% at 50% 50%,rgba(0,0,0,0) 55%,rgba(0,0,0,.55) 100%)}
+#mv-grain{position:absolute;inset:-60px;z-index:13;pointer-events:none;opacity:.09;background-size:220px 220px;will-change:transform}
+#mv-black{position:absolute;inset:0;z-index:20;background:#000;opacity:1;pointer-events:none;transition:opacity .5s ease}
+#mv-flash{position:absolute;inset:0;z-index:21;background:#fff;opacity:0;pointer-events:none}
+#mv-flash.go{animation:mvFlash .5s ease-out}
+#mv-bloom{position:absolute;inset:0;z-index:11;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 45%,rgba(255,244,214,.55),rgba(255,244,214,0) 60%);transition:opacity 1.2s ease}
+#mv-bloom.on{opacity:1}
+
+/* Typography: title cards, lower thirds, subtitles */
+.mv-type{font-family:"Cinzel","Trajan Pro","Optima","Palatino Linotype",Georgia,"Times New Roman",serif}
+#mv-title{position:absolute;inset:0;z-index:15;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;pointer-events:none;opacity:0;transition:opacity 1.2s ease;padding:0 4%}
+#mv-title.on{opacity:1}
+#mv-title::before{content:'';position:absolute;inset:18% 8%;z-index:-1;background:radial-gradient(ellipse at center,rgba(0,0,0,.42),rgba(0,0,0,0) 68%)}
+#mv-title .t-small{font-size:clamp(11px,1.25vw,22px);letter-spacing:.5em;text-transform:uppercase;opacity:.85;margin-bottom:.6em;padding-left:.5em}
+#mv-title .t-big{font-size:clamp(22px,5.4vw,104px);letter-spacing:.32em;padding-left:.32em;text-transform:uppercase;line-height:1.05;text-shadow:0 4px 30px rgba(0,0,0,.65),0 0 2px rgba(0,0,0,.6);transition:letter-spacing 4s cubic-bezier(.2,.7,.2,1)}
+#mv-title.on .t-big.spread{letter-spacing:.5em;padding-left:.5em}
+#mv-title .t-sub{font-size:clamp(11px,1.3vw,24px);letter-spacing:.3em;margin-top:.9em;opacity:.9;text-transform:uppercase;padding-left:.3em}
+#mv-title .t-arrow{display:inline-block;margin:0 .35em;letter-spacing:0;opacity:.85}
+#mv-title.dark{color:#fff}
+#mv-lower{position:absolute;left:4%;bottom:9%;z-index:15;color:#fff;pointer-events:none;opacity:0;transform:translateX(-24px);transition:opacity .6s ease,transform .8s cubic-bezier(.2,.8,.2,1);max-width:70%}
+#mv-lower.on{opacity:1;transform:none}
+#mv-lower b{display:block;font-size:clamp(14px,2.1vw,38px);letter-spacing:.08em;text-shadow:0 2px 14px rgba(0,0,0,.7)}
+#mv-lower span{display:block;font-family:Inter,system-ui,sans-serif;font-size:clamp(10px,1.05vw,19px);opacity:.92;margin-top:.35em;text-shadow:0 2px 10px rgba(0,0,0,.8);border-top:2px solid rgba(251,191,36,.85);padding-top:.35em;max-width:40em}
+#mv-sub{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);z-index:16;max-width:86%;text-align:center;color:#fff;font:600 clamp(11px,1.35vw,24px)/1.35 Inter,system-ui,sans-serif;text-shadow:0 2px 6px rgba(0,0,0,.95),0 0 2px #000;opacity:0;transition:opacity .35s ease;pointer-events:none}
+#mv-sub.on{opacity:1}
+/* portrait: the bars are tall, so subtitles sit in the bottom bar instead of over the picture */
+#movie.portrait #mv-band{z-index:31!important}
+#movie.portrait #mv-sub{top:calc(100% + 16px);bottom:auto;max-width:92%;font-size:15px}
+#mv-sub i{font-style:normal;color:#fde68a}
+#mv-day{position:absolute;right:4%;top:7%;z-index:15;color:#fff;font-size:clamp(10px,1.1vw,20px);letter-spacing:.4em;text-transform:uppercase;opacity:0;transition:opacity .8s ease;pointer-events:none;text-shadow:0 2px 10px rgba(0,0,0,.7)}
+#mv-day.on{opacity:.9}
+
+/* Inset India map + polaroid album counter */
+#mv-inset{position:absolute;right:2.2%;top:6%;z-index:14;width:clamp(70px,11vw,190px);aspect-ratio:1 / 1.12;opacity:0;transition:opacity .8s ease;pointer-events:none;filter:drop-shadow(0 4px 14px rgba(0,0,0,.5))}
+#mv-inset.on{opacity:.95}
+#mv-inset svg{width:100%;height:100%;display:block}
+#mv-album{position:absolute;right:2.4%;bottom:7%;z-index:15;color:#fff;font:700 clamp(10px,1vw,17px) Inter,system-ui,sans-serif;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:.3em .8em;opacity:0;transition:opacity .6s ease,transform .3s ease;pointer-events:none}
+#mv-album.on{opacity:1}
+#mv-album.bump{transform:scale(1.18)}
+#mv-pola{position:absolute;z-index:17;left:50%;top:50%;width:clamp(70px,13vw,240px);background:#fff;padding:5% 5% 16%;box-shadow:0 12px 40px rgba(0,0,0,.6);transform:translate(-50%,-50%) rotate(-4deg) scale(.2);opacity:0;pointer-events:none}
+#mv-pola i{display:block;aspect-ratio:1;background:#334155 center/cover no-repeat}
+#mv-pola span{position:absolute;left:0;right:0;bottom:3%;text-align:center;font:700 clamp(8px,.95vw,17px) var(--hand,cursive);color:#1e293b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6%}
+#mv-pola.snap{animation:mvPola 1.7s cubic-bezier(.2,.8,.2,1) forwards}
+
+/* Minimal corner controls: appear on mouse move */
+#mv-ctrl{position:absolute;right:14px;bottom:12px;z-index:40;display:flex;gap:6px;opacity:0;transition:opacity .35s ease;pointer-events:none}
+#movie.show-ctrl #mv-ctrl,#mv-ctrl:focus-within{opacity:1;pointer-events:auto}
+#mv-ctrl button{background:rgba(20,20,20,.72);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:999px;min-height:30px;padding:3px 11px;font-size:12.5px;font-weight:700;backdrop-filter:blur(6px)}
+#mv-ctrl button:hover{background:rgba(60,60,60,.9)}
+#mv-paused{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:41;color:#fff;font:700 clamp(14px,2vw,30px) Inter,system-ui,sans-serif;letter-spacing:.3em;opacity:0;pointer-events:none;transition:opacity .3s ease;text-shadow:0 2px 12px #000}
+#movie.paused #mv-paused{opacity:.9}
+#movie.paused *,#movie.paused *::before,#movie.paused *::after{animation-play-state:paused!important}
+
+/* Parallax: a 2-tile strip that scrolls one tile width per loop */
+.mv-par{position:absolute;left:0;top:0;width:2560px;height:720px;will-change:transform;animation:mvScroll var(--d,10s) linear infinite}
+.mv-par.rev{animation-direction:reverse}
+.mv-par.dof{filter:blur(3px);transition:filter .8s ease}
+.mv-par.dof0{filter:none;transition:filter .8s ease}
+.mv-par.down{width:1280px;height:1440px;animation-name:mvScrollY}
+.mv-sil{filter:url(#mv-f-sil)}
+.mv-blur{filter:blur(4px)}
+.mv-fadein{animation:mvFade .8s ease both}
+.mv-anim{animation-fill-mode:both}
+
+/* Ken Burns photo shot */
+.mv-photo{position:absolute;inset:0;width:1280px;height:720px;object-fit:cover;transform-origin:var(--ox,50%) var(--oy,45%);will-change:transform;animation:mvKB var(--kb,6s) ease-out forwards}
+.mv-photo-fb{position:absolute;inset:0}
+.mv-photo-fb svg{width:1280px;height:720px}
+.mv-fam{position:absolute;left:0;top:0;width:1280px;height:720px;pointer-events:none;transform-origin:1180px 600px;transform:translate(0,-90px) scale(.8)}
+.mv-fam svg{width:100%;height:100%;overflow:visible}
+.mv-grad-b{position:absolute;left:0;right:0;bottom:0;height:300px;background:linear-gradient(0deg,rgba(0,0,0,.6),rgba(0,0,0,0))}
+.mv-spark{position:absolute;font-size:34px;animation:mvSpark 2.6s ease-in-out infinite;pointer-events:none}
+
+/* Whip-pan transition helpers */
+.mv-whip-out{animation:mvWhipOut .34s cubic-bezier(.55,0,1,.45) forwards}
+.mv-whip-in{animation:mvWhipIn .38s cubic-bezier(0,.55,.45,1) both}
+.mv-xfade-in{animation:mvFade .9s ease both}
+
+/* Small looping motions used inside shots */
+.mv-bob{animation:mvBob .5s ease-in-out infinite}
+.mv-bob-slow{animation:mvBob 1.6s ease-in-out infinite}
+.mv-sway{animation:mvSway 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+.mv-spin{animation:spinSlow .5s linear infinite;transform-box:fill-box;transform-origin:center}
+.mv-steam{animation:mvSteam 2s ease-out infinite}
+.mv-blink{animation:twinkle 1.4s ease-in-out infinite}
+.mv-wave-hand{animation:mvHand .45s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+.mv-zip{animation:mvZip 2s cubic-bezier(.5,0,.3,1) both}
+.mv-toss{animation:mvToss 1.1s cubic-bezier(.3,.1,.5,1) both}
+.mv-tick{stroke-dasharray:60;stroke-dashoffset:60;animation:mvTick .35s ease-out forwards}
+.mv-write{clip-path:inset(-14px 100% -14px -6px);animation:mvWrite .42s linear both}
+.mv-dash{animation:mvDash .5s linear infinite}
+.mv-road-lines{animation:mvRoad .45s linear infinite}
+.mv-drive-off{animation:mvDriveOff 2.6s cubic-bezier(.55,0,.8,.4) forwards}
+.mv-drive-in{animation:mvDriveIn 2.2s cubic-bezier(.2,.7,.3,1) both}
+.mv-walk-in{animation:mvWalkIn 2.2s ease-out both}
+.mv-board{animation:mvBoard 2.2s ease-in both}
+.mv-train-in{animation:mvTrainIn 2.4s cubic-bezier(.2,.7,.3,1) both}
+.mv-door-close{animation:mvDoorClose 1s ease-in .2s both;transform-box:fill-box;transform-origin:0 50%}
+.mv-door-open{animation:mvDoorOpen 1.2s ease-out both;transform-box:fill-box;transform-origin:0 50%}
+/* homecoming: the door stands open (.mv-door-leaf) and swings shut on the song's last note (.mv-door-shut, 1.2 s) */
+.mv-door-leaf{transform-box:fill-box;transform-origin:0 50%;transform:scaleX(.08)}
+.mv-door-leaf.mv-door-shut{animation:mvDoorClose 1.2s cubic-bezier(.55,0,.8,1) both}
+.mv-dog-run{animation:mvDogRun 1.6s cubic-bezier(.3,.6,.4,1) .5s both}
+.mv-takeoff{animation:mvTakeoff 4s cubic-bezier(.5,0,.6,1) both}
+.mv-descend{animation:mvDescend 5s ease-out both}
+.mv-sky-shift{animation:mvFadeOut var(--d,8s) ease-in-out both}
+.mv-sunset-sun{animation:mvSunDown var(--d,4s) ease-in both}
+.mv-sunrise-sun{animation:mvSunUp var(--d,3s) ease-out both}
+.mv-milestone{animation:mvMilestone 2.6s linear both}
+.mv-lights-on{animation:mvLights 1s ease-out both}
+.mv-zzz{animation:floatZ 2.6s ease-out infinite}
+.mv-flick{animation:mvFlick .18s steps(2) infinite}
+
+@keyframes mvScroll{from{transform:translate3d(0,0,0)}to{transform:translate3d(-1280px,0,0)}}
+@keyframes mvScrollY{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,-720px,0)}}
+@keyframes mvKB{from{transform:scale(1.02) translate(0,0)}to{transform:scale(var(--kbs,1.14)) translate(var(--kbx,-1.5%),var(--kby,-1%))}}
+@keyframes mvFade{from{opacity:0}to{opacity:1}}
+@keyframes mvFadeOut{from{opacity:1}to{opacity:0}}
+@keyframes mvFlash{0%{opacity:.95}100%{opacity:0}}
+@keyframes mvPola{0%{opacity:0;transform:translate(-50%,-50%) rotate(-4deg) scale(.25)}18%{opacity:1;transform:translate(-50%,-50%) rotate(-4deg) scale(1)}55%{opacity:1;transform:translate(-50%,-50%) rotate(3deg) scale(1)}100%{opacity:0;transform:translate(calc(42vw - 50%),calc(36vh - 50%)) rotate(14deg) scale(.18)}}
+@keyframes mvSpark{0%,100%{opacity:0;transform:scale(.6) rotate(0deg)}50%{opacity:1;transform:scale(1.15) rotate(20deg)}}
+@keyframes mvWhipOut{to{transform:translate3d(-38%,0,0);filter:blur(14px);opacity:.6}}
+@keyframes mvWhipIn{from{transform:translate3d(38%,0,0);filter:blur(14px);opacity:.6}to{transform:none;filter:blur(0);opacity:1}}
+@keyframes mvBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes mvSway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+@keyframes mvSteam{0%{opacity:0;transform:translateY(4px)}30%{opacity:.8}100%{opacity:0;transform:translateY(-22px)}}
+@keyframes mvHand{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
+@keyframes mvZip{from{transform:translateX(0)}to{transform:translateX(560px)}}
+@keyframes mvToss{0%{opacity:0;transform:translate(0,0) rotate(0)}15%{opacity:1}70%{transform:translate(var(--tx,120px),var(--ty,-40px)) rotate(200deg)}100%{opacity:0;transform:translate(var(--tx2,150px),var(--ty2,60px)) rotate(320deg) scale(.6)}}
+@keyframes mvTick{to{stroke-dashoffset:0}}
+@keyframes mvWrite{to{clip-path:inset(-14px -6px -14px -6px)}}
+@keyframes mvDash{to{stroke-dashoffset:-40}}
+@keyframes mvRoad{from{transform:translateY(0)}to{transform:translateY(80px)}}
+@keyframes mvDriveOff{0%{transform:translateX(0)}100%{transform:translateX(-1100px)}}
+@keyframes mvDriveIn{0%{transform:translateX(-900px)}100%{transform:translateX(0)}}
+@keyframes mvWalkIn{0%{transform:translateX(-260px)}100%{transform:translateX(0)}}
+@keyframes mvBoard{0%{transform:translateX(0);opacity:1}80%{opacity:1}100%{transform:translateX(260px);opacity:0}}
+@keyframes mvTrainIn{0%{transform:translateX(1400px)}100%{transform:translateX(0)}}
+@keyframes mvDoorClose{from{transform:scaleX(.08)}to{transform:scaleX(1)}}
+@keyframes mvDoorOpen{from{transform:scaleX(1)}to{transform:scaleX(.08)}}
+@keyframes mvDogRun{0%{transform:translate(0,0) scale(.6);opacity:0}15%{opacity:1}100%{transform:translate(175px,140px) scale(1.1);opacity:1}}
+@keyframes mvTakeoff{0%{transform:translateY(0) rotate(0)}30%{transform:translateY(0) rotate(0)}100%{transform:translateY(520px) rotate(-7deg)}}
+@keyframes mvDescend{from{transform:scale(.82) translateY(-30px)}to{transform:scale(1.08) translateY(0)}}
+@keyframes mvSunDown{from{transform:translateY(0)}to{transform:translateY(300px)}}
+@keyframes mvSunUp{from{transform:translateY(300px)}to{transform:translateY(0)}}
+@keyframes mvMilestone{from{transform:translateX(900px)}to{transform:translateX(-900px)}}
+@keyframes mvLights{from{opacity:0}to{opacity:1}}
+@keyframes mvFlick{0%{opacity:1}50%{opacity:.82}}
+
+/* Settings dialog & end credits */
+dialog#settings-dlg{border:2.5px solid #14202b;border-radius:18px;padding:18px 20px;width:min(560px,94vw);max-height:86vh;overflow-y:auto;background:#fff;color:var(--ink);box-shadow:0 24px 70px rgba(0,0,0,.4)}
+dialog#settings-dlg::backdrop{background:rgba(15,23,42,.55)}
+.set-sec{background:#f8fafc;border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;margin:10px 0;font-size:13.5px;line-height:1.5}
+.set-sec h3{margin:0 0 6px;font-size:15px;color:var(--acc)}
+.set-sec code{background:#e2e8f0;border-radius:5px;padding:1px 5px;font-size:12.5px}
+.set-sec ol{margin:6px 0;padding-left:20px}
+.set-row{display:flex;align-items:center;gap:8px;font-weight:700}
+.set-row input[type=checkbox]{width:18px;height:18px;accent-color:var(--grn)}
+.song-ok{color:var(--grn)}.song-miss{color:#b45309}
+.song-file{display:inline-flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap}
+.song-file input[type=file]{font-size:12.5px;max-width:100%}
+.set-note{color:var(--mut);font-size:12.5px}
+#hud #btn-movie-set{display:none}
+@media (max-width:600px){#hud.settings-open #btn-movie-set{display:inline-flex}}
+
+#mv-credits{position:fixed;inset:0;z-index:450;background:#000;color:#f8fafc;overflow:hidden;opacity:0;visibility:hidden;transition:opacity .8s ease}
+#mv-credits.on{opacity:1;visibility:visible}
+#mv-cr-roll{position:absolute;left:0;right:0;top:100%;text-align:center;will-change:transform;padding:0 6%}
+#mv-cr-roll h2{font-size:clamp(22px,3.4vw,52px);letter-spacing:.3em;font-weight:400;margin:0 0 1.4em;padding-left:.3em}
+#mv-cr-roll h3{font-size:clamp(11px,1.05vw,17px);letter-spacing:.4em;text-transform:uppercase;color:#fbbf24;font-weight:400;margin:2.6em 0 .7em;padding-left:.4em}
+#mv-cr-roll p{margin:.25em 0;font-size:clamp(14px,1.5vw,24px);letter-spacing:.06em}
+#mv-cr-roll p.sm{font-size:clamp(10px,.95vw,15px);color:#cbd5e1;font-family:Inter,system-ui,sans-serif;letter-spacing:0;line-height:1.5}
+#mv-cr-roll .cr-end{margin-top:40vh;font-size:clamp(18px,2.4vw,40px);letter-spacing:.4em}
+#mv-cr-close{position:absolute;right:14px;top:12px;z-index:2;background:rgba(40,40,40,.8);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:999px;min-height:32px;padding:4px 12px;font-size:12.5px}
+.mem-actions #btn-credits-roll{background:#111827;color:#fde68a;border-color:#111827}
+
+@media (prefers-reduced-motion:reduce){
+  .mv-par,.mv-photo,.mv-bob,.mv-bob-slow,.mv-sway,.mv-spin,.mv-wave-hand,.mv-road-lines,.mv-dash,.mv-flick,.mv-spark,.mv-steam{animation:none!important}
+  .mv-zip,.mv-toss,.mv-drive-off,.mv-drive-in,.mv-walk-in,.mv-board,.mv-train-in,.mv-dog-run,.mv-takeoff,.mv-descend,.mv-milestone,.mv-sunset-sun,.mv-sunrise-sun,.mv-door-close,.mv-door-open,.mv-door-shut{animation-duration:.01s!important;animation-delay:0s!important}
+  .mv-whip-out,.mv-whip-in{animation:none!important}
+  #mv-pola.snap{animation:mvFade .6s ease both reverse}
+  #mv-title .t-big{transition:none}
+  #mv-grain{animation:none!important}
+  .mv-tick{animation-duration:.01s}
+  .mv-write{animation:none!important;clip-path:none}
+}
+
+/* Settings: travel-song cue list */
+#cue-list{display:flex;flex-direction:column;gap:4px;margin:0 0 4px}
+.cue-row{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:8px;padding:5px 8px;border:1px solid var(--line,#d6dee8);border-radius:8px;background:rgba(255,255,255,.55)}
+.cue-row label{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap;cursor:pointer;font-size:13px}
+.cue-row .cue-lbl{font-size:12px;opacity:.75}
+.cue-row .cue-sec{font:12px/1.2 ui-monospace,Menlo,monospace;opacity:.8;white-space:nowrap}
+.cue-row .cue-prev{min-width:34px;padding:3px 8px}
+@media (max-width:600px){.cue-row{grid-template-columns:1fr auto}.cue-row .cue-sec{grid-column:1/2}}
